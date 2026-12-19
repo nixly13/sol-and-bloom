@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sol & Bloom | Café</title>
+<style>
+  :root {
+    --cream: #f8f3e8;
+    --sand: #efe4cf;
+    --sage: #7d9a7a;
+    --forest: #2f4a3a;
+    --gold: #c9a45c;
+    --ink: #2b2b22;
+    --muted: #6d6a5b;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: Georgia, "Times New Roman", serif; color: var(--ink); background: var(--cream); line-height: 1.6; overflow-x: hidden; }
+  h1, h2, h3 { font-weight: normal; line-height: 1.2; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; }
+  section { padding: 90px 8%; position: relative; }
+  .eyebrow { font-family: Arial, sans-serif; font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; color: var(--sage); margin-bottom: 12px; display: block; }
+  .section-title { font-size: clamp(2rem, 4vw, 3rem); color: var(--forest); margin-bottom: 16px; }
+  .lead { color: var(--muted); max-width: 620px; }
+  .btn { display: inline-block; padding: 14px 30px; border-radius: 40px; font-family: Arial, sans-serif; font-size: 0.9rem; letter-spacing: 1px; transition: transform 0.3s var(--ease), background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s; border: 2px solid var(--forest); cursor: pointer; background: none; color: var(--forest); }
+  .btn:hover { background: var(--forest); color: var(--cream); transform: translateY(-3px); box-shadow: 0 10px 24px rgba(47,74,58,0.25); }
+  .btn:active { transform: scale(0.97); }
+  .btn-solid { background: var(--forest); color: var(--cream); }
+  .btn-solid:hover { background: var(--sage); border-color: var(--sage); }
+
+  /* Scroll progress */
+  .progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--sage), var(--gold)); z-index: 200; }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(35px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+  .reveal.from-left { transform: translateX(-50px); }
+  .reveal.from-right { transform: translateX(50px); }
+  .reveal.visible { opacity: 1; transform: none; }
+  .d1 { transition-delay: 0.1s; }
+  .d2 { transition-delay: 0.2s; }
+  .d3 { transition-delay: 0.3s; }
+  .d4 { transition-delay: 0.4s; }
+
+  /* Navigation */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 20px 8%; background: rgba(248, 243, 232, 0.92); backdrop-filter: blur(8px); transition: box-shadow 0.3s, padding 0.3s, transform 0.4s var(--ease); animation: slideDown 0.9s var(--ease) both; }
+  header.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); padding: 14px 8%; }
+  header.hidden { transform: translateY(-100%); }
+  @keyframes slideDown { from { transform: translateY(-100%); } to { transform: none; } }
+  .logo { font-size: 1.6rem; color: var(--forest); font-style: italic; }
+  .logo span { color: var(--gold); }
+  nav ul { display: flex; gap: 32px; list-style: none; font-family: Arial, sans-serif; font-size: 0.9rem; }
+  nav a { position: relative; transition: color 0.3s; }
+  nav a::after { content: ""; position: absolute; left: 0; bottom: -5px; width: 0; height: 1px; background: var(--gold); transition: width 0.35s var(--ease); }
+  nav a:hover { color: var(--sage); }
+  nav a:hover::after { width: 100%; }
+  .menu-toggle { display: none; background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--forest); }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 100px 8% 0; overflow: hidden; color: var(--cream); background: linear-gradient(rgba(47,74,58,0.55), rgba(43,43,34,0.65)), linear-gradient(135deg, #b9a27a 0%, #7d9a7a 50%, #3f5b48 100%); background-size: 100% 100%, 130% 130%; animation: kenburns 20s ease-in-out infinite alternate; }
+  @keyframes kenburns { from { background-position: 0 0, 0% 0%; } to { background-position: 0 0, 100% 100%; } }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(201,164,92,0.35), transparent 70%); pointer-events: none; animation: drift 12s ease-in-out infinite; }
+  .hero::before { width: 420px; height: 420px; top: -120px; left: -100px; }
+  .hero::after { width: 320px; height: 320px; bottom: -100px; right: -80px; animation-delay: -6s; }
+  @keyframes drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,-25px) scale(1.1); } }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero .eyebrow { color: var(--gold); opacity: 0; animation: fadeUp 1s 0.2s var(--ease) forwards; }
+  .hero h1 { font-size: clamp(3rem, 8vw, 6rem); font-style: italic; margin-bottom: 20px; }
+  .hero h1 .word { display: inline-block; opacity: 0; transform: translateY(40px); filter: blur(6px); animation: wordIn 1s var(--ease) forwards; }
+  @keyframes wordIn { to { opacity: 1; transform: none; filter: blur(0); } }
+  .hero p { font-size: 1.15rem; max-width: 560px; margin: 0 auto 36px; opacity: 0; animation: fadeUp 1s 1.2s var(--ease) forwards; }
+  .hero .btn { border-color: var(--cream); color: var(--cream); opacity: 0; animation: fadeUp 1s 1.5s var(--ease) forwards; }
+  .hero .btn:hover { background: var(--cream); color: var(--forest); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  .scroll-hint { position: absolute; bottom: 28px; left: 50%; width: 22px; height: 36px; border: 2px solid rgba(248,243,232,0.7); border-radius: 14px; transform: translateX(-50%); z-index: 1; }
+  .scroll-hint::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--cream); animation: scrollDot 1.8s ease-in-out infinite; }
+  @keyframes scrollDot { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
+  /* Floating leaves */
+  .leaf { position: absolute; bottom: -40px; font-size: 1.2rem; opacity: 0.5; pointer-events: none; animation: leafRise linear infinite; z-index: 1; }
+  @keyframes leafRise { from { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 0.6; } to { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+
+  /* About */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; background: var(--cream); }
+  .about-visual { aspect-ratio: 4/5; border-radius: 200px 200px 16px 16px; background: linear-gradient(160deg, var(--sand), var(--sage)); display: flex; align-items: center; justify-content: center; font-size: 5rem; animation: sway 6s ease-in-out infinite; transition: box-shadow 0.4s; }
+  .about-visual:hover { box-shadow: 0 20px 50px rgba(47,74,58,0.25); }
+  @keyframes sway { 0%,100% { transform: rotate(-1deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-10px); } }
+  .about-visual span { display: inline-block; animation: sprout 3s ease-in-out infinite; }
+  @keyframes sprout { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12) rotate(6deg); } }
+  .about p + p { margin-top: 16px; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stats div { transition: transform 0.4s var(--ease); }
+  .stats div:hover { transform: translateY(-4px); }
+  .stats strong { display: block; font-size: 2rem; color: var(--gold); font-weight: normal; }
+  .stats span { font-family: Arial, sans-serif; font-size: 0.8rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Menu */
+  .menu { background: var(--sand); overflow: hidden; }
+  .menu-header { text-align: center; margin-bottom: 50px; }
+  .menu-header .lead { margin: 0 auto; }
+  .menu-tabs { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 50px; }
+  .tab { padding: 10px 22px; border: 1px solid var(--sage); border-radius: 30px; background: transparent; font-family: Arial, sans-serif; font-size: 0.85rem; cursor: pointer; color: var(--forest); transition: all 0.3s var(--ease); }
+  .tab:hover { transform: translateY(-2px); }
+  .tab.active, .tab:hover { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 50px; }
+  .menu-category { display: none; grid-column: 1 / -1; }
+  .menu-category.active { display: contents; }
+  .menu-item { border-bottom: 1px dotted var(--sage); padding: 0 0 14px; transition: transform 0.4s var(--ease), border-color 0.3s; opacity: 0; transform: translateY(20px); }
+  .menu-item.show { opacity: 1; transform: none; }
+  .menu-item:hover { transform: translateX(6px); border-color: var(--gold); }
+  .menu-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .menu-item h3 { font-size: 1.2rem; color: var(--forest); }
+  .price { color: var(--gold); font-family: Arial, sans-serif; font-size: 0.95rem; font-weight: bold; }
+  .menu-item p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+  /* Gallery */
+  .gallery { background: var(--cream); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 240px; gap: 16px; margin-top: 40px; }
+  .gallery-item { border-radius: 14px; overflow: hidden; position: relative; display: flex; align-items: flex-end; padding: 20px; color: var(--cream); font-family: Arial, sans-serif; font-size: 0.85rem; letter-spacing: 1px; cursor: pointer; }
+  .gallery-item::before { content: ""; position: absolute; inset: 0; transition: transform 0.8s var(--ease); }
+  .gallery-item:hover::before { transform: scale(1.12) rotate(1deg); }
+  .gallery-item::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(0,0,0,0.45)); }
+  .gallery-item span { position: relative; z-index: 1; transform: translateY(0); transition: transform 0.4s var(--ease); }
+  .gallery-item:hover span { transform: translateY(-6px); }
+  .gallery-item.tall { grid-row: span 2; }
+  .g1::before { background: linear-gradient(135deg, #d9c59a, #9c7b4f); }
+  .g2::before { background: linear-gradient(135deg, #a5b89a, #4d6b55); }
+  .g3::before { background: linear-gradient(135deg, #e8d6b5, #c4a27a); }
+  .g4::before { background: linear-gradient(135deg, #7d9a7a, #2f4a3a); }
+  .g5::before { background: linear-gradient(135deg, #f1e6cf, #c9a45c); }
+  .g6::before { background: linear-gradient(135deg, #5b7a63, #2b2b22); }
+
+  /* Location */
+  .location { background: var(--forest); color: var(--cream); }
+  .location .section-title { color: var(--cream); }
+  .location .eyebrow { color: var(--gold); }
+  .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .info-block { margin-bottom: 30px; }
+  .info-block h3 { font-size: 1.2rem; color: var(--gold); margin-bottom: 8px; }
+  .hours-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(248,243,232,0.2); padding: 8px 0; max-width: 360px; font-family: Arial, sans-serif; font-size: 0.92rem; transition: padding-left 0.3s var(--ease), color 0.3s; }
+  .hours-row:hover { padding-left: 8px; color: var(--gold); }
+  .map-placeholder { width: 100%; height: 340px; border-radius: 16px; background: linear-gradient(135deg, rgba(248,243,232,0.1), rgba(248,243,232,0.03)), repeating-linear-gradient(45deg, rgba(248,243,232,0.06) 0 2px, transparent 2px 22px); border: 1px solid rgba(248,243,232,0.2); display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif; font-size: 0.9rem; opacity: 0.85; animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(201,164,92,0.25); } 50% { box-shadow: 0 0 0 14px rgba(201,164,92,0); } }
+
+  /* Contact */
+  .contact { background: var(--cream); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; }
+  .contact-details p { margin-bottom: 14px; color: var(--muted); }
+  .contact-details strong { color: var(--forest); font-weight: normal; display: block; font-family: Arial, sans-serif; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  form .full { grid-column: 1 / -1; }
+  input, select, textarea { width: 100%; padding: 14px 16px; border: 1px solid #d8ccb3; border-radius: 10px; background: #fffdf8; font-family: Arial, sans-serif; font-size: 0.95rem; color: var(--ink); transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 4px rgba(125,154,122,0.2); transform: translateY(-2px); }
+  textarea { min-height: 130px; resize: vertical; }
+  form .btn { grid-column: 1 / -1; justify-self: start; }
+  .form-msg { grid-column: 1 / -1; color: var(--forest); font-family: Arial, sans-serif; font-size: 0.9rem; display: none; }
+  .form-msg.show { display: block; animation: fadeUp 0.6s var(--ease) both; }
+
+  /* Footer */
+  footer { background: var(--ink); color: var(--sand); padding: 50px 8% 30px; text-align: center; }
+  footer .logo { color: var(--cream); font-size: 2rem; }
+  footer .socials { margin: 20px 0; display: flex; justify-content: center; gap: 24px; font-family: Arial, sans-serif; font-size: 0.85rem; }
+  footer .socials a { transition: color 0.3s, transform 0.3s var(--ease); display: inline-block; }
+  footer .socials a:hover { color: var(--gold); transform: translateY(-3px); }
+  footer small { opacity: 0.6; font-family: Arial, sans-serif; }
+
+  /* Back to top */
+  .to-top { position: fixed; right: 24px; bottom: 24px; width: 46px; height: 46px; border-radius: 50%; background: var(--forest); color: var(--cream); border: none; font-size: 1.2rem; cursor: pointer; z-index: 150; opacity: 0; transform: translateY(20px); transition: opacity 0.4s, transform 0.4s var(--ease), background 0.3s; }
+  .to-top.show { opacity: 1; transform: none; }
+  .to-top:hover { background: var(--gold); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .about, .location-grid, .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    nav { display: none; }
+    nav.open { display: block; position: absolute; top: 72px; left: 0; right: 0; background: var(--cream); padding: 20px 8%; box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+    nav.open ul { flex-direction: column; gap: 16px; }
+    .menu-toggle { display: block; }
+  }
+  @media (max-width: 560px) {
+    section { padding: 70px 6%; }
+    header { padding: 14px 6%; }
+    .logo { font-size: 1.3rem; }
+    .gallery-grid { grid-template-columns: 1fr; grid-auto-rows: 200px; }
+    .gallery-item.tall { grid-row: auto; }
+    form { grid-template-columns: 1fr; }
+    .stats { flex-wrap: wrap; gap: 24px; }
+    .hero .btn { width: 100%; }
+    input, select, textarea { font-size: 16px; }
+    .scroll-hint { display: none; }
+    .to-top { right: 16px; bottom: 16px; }
+  }
+  @media (hover: none) {
+    .btn:hover, .menu-item:hover, .stats div:hover, .gallery-item:hover span { transform: none; }
+  }
+
+  /* Respect reduced-motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal, .menu-item, .hero .eyebrow, .hero h1 .word, .hero p, .hero .btn { opacity: 1; transform: none; filter: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<header id="top">
+  <a href="#home" class="logo">Sol <span>&amp;</span> Bloom</a>
+  <nav id="mainNav">
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#location">Location</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <span class="eyebrow">A botanical café</span>
+    <h1>
+      <span class="word">Where</span>
+      <span class="word">Sunlight</span>
+      <span class="word">Meets</span>
+      <span class="word">Fresh</span>
+      <span class="word">Flavor</span>
+    </h1>
+    <p>A warm, botanical café crafted for cozy mornings, slow afternoons, and beautifully brewed moments.</p>
+    <a href="#menu" class="btn">Explore Menu</a>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-visual reveal from-left" aria-hidden="true"><span>&#127811;</span></div>
+  <div class="reveal from-right">
+    <span class="eyebrow">Our Story</span>
+    <h2 class="section-title">Brewed slowly, served with care</h2>
+    <p class="lead">Sol &amp; Bloom started with a simple idea: a café should feel like a sunlit garden. We source seasonal produce, roast our beans in small batches, and bake fresh every morning.</p>
+    <p class="lead">Every corner is designed to be lingered in, with plants, natural light, and room to slow down.</p>
+    <div class="stats">
+      <div><strong class="count" data-target="12">0</strong><span>Single-origin blends</span></div>
+      <div><strong>100%</strong><span>Fresh-baked daily</span></div>
+      <div><strong class="count" data-target="5">0</strong><span>Years brewing</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header reveal">
+    <span class="eyebrow">Eat &amp; Drink</span>
+    <h2 class="section-title">Our Menu</h2>
+    <p class="lead">Seasonal ingredients, house-made everything, and plenty of plant-based options.</p>
+  </div>
+
+  <div class="menu-tabs reveal">
+    <button class="tab active" data-tab="coffee">Coffee &amp; Tea</button>
+    <button class="tab" data-tab="food">Breakfast &amp; Lunch</button>
+    <button class="tab" data-tab="bakery">Bakery</button>
+  </div>
+
+  <div class="menu-grid">
+    <div class="menu-category active" data-cat="coffee" style="display: contents;">
+      <div class="menu-item">
+        <div class="menu-item-head"><h3>Sunrise Latte</h3><span class="price">&#8377;380</span></div>
+        <p>Espresso, oat milk, and a touch of honey with orange zest.</p>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-head"><h3>Botanical Cold Brew</h3><span class="price">&#8377;400</span></div>
+        <p>Slow-steeped for 18 hours, finished with lavender cream.</p>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-head"><h3>Flat White</h3><span class="price">&#8377;340</span></div>
+        <p>Velvety micro-foam over a double ristretto shot.</p>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-head"><h3>Garden Mint Tea</h3><span class="price">&#8377;300</span></div>
+        <p>Fresh mint, chamomile, and a hint of lemon balm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="reveal">
+    <span class="eyebrow">Inside Sol &amp; Bloom</span>
+    <h2 class="section-title">Gallery</h2>
+    <p class="lead">A look at our space, our plates, and the little moments in between.</p>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item tall g1 reveal d1"><span>The Bar</span></div>
+    <div class="gallery-item g2 reveal d2"><span>Morning Pastries</span></div>
+    <div class="gallery-item g3 reveal d3"><span>Window Seats</span></div>
+    <div class="gallery-item g4 reveal d1"><span>Garden Corner</span></div>
+    <div class="gallery-item g5 reveal d2"><span>Latte Art</span></div>
+    <div class="gallery-item g6 reveal d3"><span>Evening Glow</span></div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section class="location" id="location">
+  <div class="location-grid">
+    <div class="reveal from-left">
+      <span class="eyebrow">Visit Us</span>
+      <h2 class="section-title">Find Your Corner</h2>
+      <div class="info-block">
+        <h3>Address</h3>
+        <p>123 Garden Lane, Your City, Your State 00000</p>
+      </div>
+      <div class="info-block">
+        <h3>Opening Hours</h3>
+        <div class="hours-row"><span>Monday - Friday</span><span>7:00 AM - 7:00 PM</span></div>
+        <div class="hours-row"><span>Saturday</span><span>8:00 AM - 8:00 PM</span></div>
+        <div class="hours-row"><span>Sunday</span><span>8:00 AM - 5:00 PM</span></div>
+      </div>
+    </div>
+    <div class="map-placeholder reveal from-right">Map goes here (Google Maps embed)</div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-grid">
+    <div class="contact-details reveal from-left">
+      <span class="eyebrow">Get in Touch</span>
+      <h2 class="section-title">Say Hello</h2>
+      <p>Planning a private event, a catering order, or have a question? Send us a note and we'll reply within a day.</p>
+      <p><strong>Phone</strong>(000) 123-4567</p>
+      <p><strong>Email</strong>hello@solandbloom.example</p>
+      <p><strong>Instagram</strong>@solandbloom</p>
+    </div>
+    <form id="contactForm" class="reveal from-right">
+      <input type="text" placeholder="Your name" required>
+      <input type="email" placeholder="Email address" required>
+      <select required>
+        <option value="" disabled selected>What can we help with?</option>
+        <option>General enquiry</option>
+        <option>Private event</option>
+        <option>Catering order</option>
+        <option>Feedback</option>
+      </select>
+      <input type="tel" placeholder="Phone (optional)">
+      <textarea class="full" placeholder="Your message" required></textarea>
+      <button type="submit" class="btn btn-solid">Send Message</button>
+      <p class="form-msg" id="formMsg">Thank you! We've received your message and will be in touch soon.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">Sol <span>&amp;</span> Bloom</div>
+  <div class="socials">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+    <a href="#">TikTok</a>
+  </div>
+  <small>&copy; 2026 Sol &amp; Bloom Café. All rights reserved.</small>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">&#8593;</button>
+
+<script>
+  // Hero: stagger the headline words
+  document.querySelectorAll('.hero h1 .word').forEach((w, i) => {
+    w.style.animationDelay = (0.4 + i * 0.12) + 's';
+  });
+
+  // Floating leaves in the hero
+  const hero = document.getElementById('home');
+  ['🍃', '🌿', '🌼', '🍂'].forEach((leaf, i) => {
+    for (let n = 0; n < 2; n++) {
+      const el = document.createElement('span');
+      el.className = 'leaf';
+      el.textContent = leaf;
+      el.style.left = (10 + Math.random() * 80) + '%';
+      el.style.animationDuration = (12 + Math.random() * 8) + 's';
+      el.style.animationDelay = (Math.random() * 10) + 's';
+      hero.appendChild(el);
+    }
+  });
+
+  // Header, progress bar, back-to-top
+  const header = document.getElementById('top');
+  const progress = document.getElementById('progress');
+  const toTop = document.getElementById('toTop');
+  let lastY = 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (y / max * 100) + '%';
+    header.classList.toggle('scrolled', y > 20);
+    header.classList.toggle('hidden', y > lastY && y > 400);
+    lastY = y;
+    toTop.classList.toggle('show', y > 600);
+  }, { passive: true });
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // Scroll reveal
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        entry.target.querySelectorAll('.count').forEach(countUp);
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  // Count-up numbers
+  function countUp(el) {
+    if (el.dataset.done) return;
+    el.dataset.done = '1';
+    const target = +el.dataset.target;
+    const start = performance.now();
+    (function tick(now) {
+      const p = Math.min((now - start) / 1400, 1);
+      el.textContent = Math.round((1 - Math.pow(1 - p, 3)) * target);
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+
+  // Menu items pop in when a tab opens
+  function showMenuItems(cat) {
+    cat.querySelectorAll('.menu-item').forEach((item, i) => {
+      item.classList.remove('show');
+      setTimeout(() => item.classList.add('show'), 80 + i * 110);
+    });
+  }
+  showMenuItems(document.querySelector('.menu-category.active'));
+
+  // Menu tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.menu-category').forEach(c => {
+        const on = c.dataset.cat === target;
+        c.classList.toggle('active', on);
+        if (on) showMenuItems(c);
+      });
+    });
+  });
+
+  // Mobile menu
+  const toggle = document.getElementById('menuToggle');
+  const nav = document.getElementById('mainNav');
+  toggle.addEventListener('click', () => nav.classList.toggle('open'));
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+
+  // Contact form (front-end only)
+  document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const msg = document.getElementById('formMsg');
+    msg.classList.add('show');
+    e.target.reset();
+  });
+</script>
+</body>
+</html>
